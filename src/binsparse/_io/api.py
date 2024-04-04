@@ -15,7 +15,7 @@ from binsparse._io.utils import read_attr
 from binsparse._types import GroupTypes
 
 
-def read(group: GroupTypes) -> sparse.spmatrix:
+def read(group: GroupTypes, _class: str = "scipy") -> object:
     """Read a sparse matrix from a store.
 
     Parameters
@@ -25,11 +25,11 @@ def read(group: GroupTypes) -> sparse.spmatrix:
     """
     metadata = read_attr(group, "binsparse")
     if metadata["format"] == "CSR":
-        return read_csr(group)
+        return read_csr(group, _class=_class)
     elif metadata["format"] == "CSC":
-        return read_csc(group)
+        return read_csc(group, _class=_class)
     elif metadata["format"] == "COO":
-        return read_coo(group)
+        return read_coo(group, _class=_class)
     else:
         raise NotImplementedError(f"no implementation for format {metadata['format']}")
 

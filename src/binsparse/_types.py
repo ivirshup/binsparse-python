@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 try:
-    from zarr.core import Array as ZarrArray
-    from zarr.hierarchy import Group as ZarrGroup
+    from zarr.core.array import Array as ZarrArray
+    from zarr.core.group import Group as ZarrGroup
 
 except ImportError:
 

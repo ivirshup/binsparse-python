@@ -30,6 +30,8 @@ dependencies = [
 mtx2bsp = "binsparse._cli:mtx2bsp_main"
 bsp2mtx = "binsparse._cli:bsp2mtx_main"
 check_equivalence = "binsparse._cli:check_equivalence_main"
+check_canonical_equivalence = "binsparse._cli:check_canonical_equivalence_main"
+canonical2bsp = "binsparse._cli:canonical2bsp_main"
 
 [project.optional-dependencies]
 dev = [

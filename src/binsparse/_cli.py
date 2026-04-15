@@ -6,6 +6,9 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+from binsparse._canonical import canonical_equivalent
+from binsparse._canonical import canonical_to_payload
+from binsparse._canonical import read_canonical_hdf5
 from binsparse._core import SparseMatrixPayload, canonicalize_coo, normalize_format
 from binsparse._io.api import write_hdf5
 from binsparse._io.methods import read_payload
@@ -107,4 +110,53 @@ def check_equivalence_main(argv: list[str] | None = None) -> int:
         print(message)
         return 1
     print("OK")
+    return 0
+
+
+def check_canonical_equivalence_main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Check whether a binsparse file matches a canonical dense HDF5 fixture."
+    )
+    parser.add_argument("canonical")
+    parser.add_argument("binsparse")
+    args = parser.parse_args(argv)
+
+    equivalent, message = canonical_equivalent(
+        _read_any(args.binsparse),
+        read_canonical_hdf5(args.canonical),
+    )
+    if not equivalent:
+        print(message)
+        return 1
+    print("OK")
+    return 0
+
+
+def canonical2bsp_main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Convert canonical dense HDF5 to binsparse HDF5."
+    )
+    parser.add_argument("source")
+    parser.add_argument("target")
+    parser.add_argument("format")
+    parser.add_argument("compression_level", nargs="?", type=int, default=9)
+    args = parser.parse_args(argv)
+
+    canonical = read_canonical_hdf5(args.source)
+    payload = canonical_to_payload(canonical, args.format)
+    target_file, dataset = _split_file_and_dataset(args.target)
+    dataset_kwargs: dict[str, object] = {}
+    if args.compression_level > 0:
+        dataset_kwargs = {"compression": "gzip", "compression_opts": args.compression_level}
+
+    write_hdf5(
+        target_file,
+        payload.matrix,
+        dataset=dataset,
+        format_name=normalize_format(args.format),
+        structure=payload.structure,
+        is_iso=payload.is_iso,
+        user_attributes=payload.user_attributes,
+        dataset_kwargs=dataset_kwargs,
+    )
     return 0

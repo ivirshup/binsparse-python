@@ -1,53 +1,34 @@
 from __future__ import annotations
 
-from functools import singledispatch
+import json
+from collections.abc import Mapping
 
-from binsparse._types import ArrayTypes, GroupTypes, H5Array, H5Group, ZarrArray, ZarrGroup
-
-
-@singledispatch
-def write_attrs(element: ArrayTypes | GroupTypes, key: str, value):
-    raise NotImplementedError(f"no implementation for type {type(element)}")
+from binsparse._types import H5Array, H5Group
 
 
-@singledispatch
-def read_attr(element: ArrayTypes | GroupTypes, key: str):
-    raise NotImplementedError(f"no implementation for type {type(element)}")
+def _is_h5_element(element) -> bool:
+    return isinstance(element, H5Array | H5Group)
 
 
-@write_attrs.register(ZarrArray)
-@write_attrs.register(ZarrGroup)
-def _(element, key, value):
-    element.attrs[key] = value
+def write_attrs(element, key: str, value) -> None:
+    if not hasattr(element, "attrs"):
+        raise NotImplementedError(f"no implementation for type {type(element)}")
+
+    if _is_h5_element(element):
+        element.attrs[key] = json.dumps(value)
+    else:
+        element.attrs[key] = value
 
 
-@read_attr.register(ZarrArray)
-@read_attr.register(ZarrGroup)
-def _(element, key) -> dict:
-    return dict(element.attrs[key])
+def read_attr(element, key: str):
+    if not hasattr(element, "attrs"):
+        raise NotImplementedError(f"no implementation for type {type(element)}")
 
-
-# def _write_attrs_to_h5(attrs, key, value):
-#     if isinstance(value, dict):
-#         attrs[key] = {}
-#         for k, v in value.items():
-#             _write_attrs_to_h5(attrs[key], k, v)
-#     else:
-#         attrs[key] = value
-
-
-@write_attrs.register(H5Array)
-@write_attrs.register(H5Group)
-def _(element, key, value):
-    import json
-
-    element.attrs[key] = json.dumps(value)
-    # _write_attrs_to_h5(element.attrs, key, value)
-
-
-@read_attr.register(H5Array)
-@read_attr.register(H5Group)
-def _(element, key) -> dict:
-    import json
-
-    return json.loads(element.attrs[key])
+    value = element.attrs[key]
+    if _is_h5_element(element):
+        if isinstance(value, bytes):
+            value = value.decode()
+        return json.loads(value)
+    if isinstance(value, Mapping):
+        return dict(value)
+    return value

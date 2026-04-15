@@ -247,14 +247,14 @@ Rule categories are selectively enabled by including them under the `select` key
 
 ```toml
 [tool.ruff]
-...
+# other Ruff settings omitted
 
 select = [
     "F",  # Errors detected by Pyflakes
     "E",  # Error detected by Pycodestyle
     "W",  # Warning detected by Pycodestyle
     "I",  # isort
-    ...
+    # other rule groups omitted
 ]
 ```
 
@@ -264,10 +264,10 @@ You can find a long list of checks that this template disables by default sittin
 
 ```toml
 ignore = [
-    ...
+    # other ignored rules omitted
     # __magic__ methods are are often self-explanatory, allow missing docstrings
     "D105",
-    ...
+    # other ignored rules omitted
 ]
 ```
 

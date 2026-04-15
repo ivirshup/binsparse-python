@@ -36,6 +36,17 @@ pip install binsparse-python
 pip install git+https://github.com/ivirshup/binsparse-python.git@main
 ```
 
+## CLI
+
+The development branch exposes the interoperability binaries used by
+`binsparse-tests`:
+
+- `mtx2bsp`
+- `bsp2mtx`
+- `check_equivalence`
+- `check_canonical_equivalence`
+- `canonical2bsp`
+
 ## Release notes
 
 See the [changelog][changelog].
